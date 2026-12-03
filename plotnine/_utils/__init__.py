@@ -1293,6 +1293,16 @@ def nextafter_range(rng: tuple[float, float]) -> tuple[float, float]:
     return (nextafter(rng[0], -inf), nextafter(rng[1], inf))
 
 
+def get_save_filename(obj: object, ext: str) -> Path:
+    """
+    Make a default filename for a plot or composition
+    """
+    from pathlib import Path
+
+    hash_token = abs(obj.__hash__())
+    return Path(f"plotnine-save-{hash_token}.{ext}")
+
+
 def get_save_format(
     filename: str | Path | BytesIO | None,
     format: str | None,

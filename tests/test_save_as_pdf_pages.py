@@ -3,6 +3,7 @@ from pathlib import Path
 
 import matplotlib.pyplot as plt
 import pytest
+from matplotlib.backends.backend_pdf import PdfPages
 
 from plotnine import aes, geom_text, ggplot, ggtitle, theme
 from plotnine.data import mtcars
@@ -33,6 +34,22 @@ class TestArguments:
         save_as_pdf_pages(plots, verbose=False)
         fn = plots[0]._save_filename("pdf")
         assert_exist_and_clean(fn, "default filename")
+
+    def test_composed_page_with_default_filename(self, tmp_path, monkeypatch):
+        p1, p2, p3 = p()
+        pages = iter((p1 | p2, p3))
+        axes_per_page = []
+        savefig = PdfPages.savefig
+
+        def save_page(pdf, figure, **kwargs):
+            savefig(pdf, figure, **kwargs)
+            axes_per_page.append(len(figure.axes))
+
+        monkeypatch.setattr(PdfPages, "savefig", save_page)
+        save_as_pdf_pages(pages, path=str(tmp_path), verbose=False)
+
+        assert len(list(tmp_path.glob("plotnine-save-*.pdf"))) == 1
+        assert axes_per_page == [2, 1]
 
     def test_save_as_pdf_method(self):
         fn = "save_as_pdf_method-01.pdf"

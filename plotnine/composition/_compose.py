@@ -8,7 +8,7 @@ from typing import TYPE_CHECKING, TypeVar, cast, overload
 
 from plotnine.themes.theme import theme, theme_get
 
-from .._utils import get_save_format
+from .._utils import get_save_filename, get_save_format
 from .._utils.context import assign_figure, draw_context, is_closed
 from .._utils.ipython import (
     get_ipython,
@@ -856,6 +856,12 @@ class Compose:
 
         if footer := self.annotation.footer:
             targets.plot_footer = self.figure.add_artist(Text(text=footer))
+
+    def _save_filename(self, ext: str) -> Path:
+        """
+        Make a default filename for this composition
+        """
+        return get_save_filename(self, ext)
 
     def save(
         self,

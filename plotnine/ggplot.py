@@ -12,6 +12,7 @@ from warnings import warn
 
 from ._utils import (
     from_inches,
+    get_save_filename,
     get_save_format,
     is_data_like,
     order_as_data_mapping,
@@ -80,6 +81,10 @@ if TYPE_CHECKING:
                 ggplot object
             """
             ...
+
+else:
+    # Keep the export's type hints resolvable without a circular import.
+    Compose = Any
 
 
 __all__ = ("ggplot", "ggsave", "save_as_pdf_pages")
@@ -741,8 +746,7 @@ class ggplot:
         ext : str
             Extension e.g. png, pdf, ...
         """
-        hash_token = abs(self.__hash__())
-        return Path(f"plotnine-save-{hash_token}.{ext}")
+        return get_save_filename(self, ext)
 
     def save_helper(
         self: ggplot,
@@ -953,20 +957,21 @@ class PlotBuild:
 
 
 def save_as_pdf_pages(
-    plots: Iterable[ggplot],
+    plots: Iterable[ggplot | Compose],
     filename: str | Path | None = None,
     path: str | None = None,
     verbose: bool = True,
     **kwargs: Any,
 ):
     """
-    Save multiple [](`~plotnine.ggplot`) objects to a PDF file, one per page.
+    Save plots and compositions to a PDF file, one per page.
 
     Parameters
     ----------
     plots :
-        Plot objects to write to file. `plots` may be either a
-        collection such as a [](:class:`list`) or [](:class:`set`)
+        An iterable of [](`~plotnine.ggplot`) or
+        [](`~plotnine.composition.Compose`) objects. You can mix plots
+        and compositions in the same file. For example, pass a list:
 
         ```python
         base_plot = ggplot(…)
@@ -974,7 +979,7 @@ def save_as_pdf_pages(
         save_as_pdf_pages(plots)
         ```
 
-        or, a generator that yields [](`~plotnine.ggplot`) objects:
+        or a generator:
 
         ```python
         def myplots():
@@ -983,8 +988,8 @@ def save_as_pdf_pages(
         save_as_pdf_pages(myplots())
         ```
     filename :
-        File name to write the plot to. If not specified, a name
-        like “plotnine-save-<hash>.pdf” is used.
+        File name to write to. If omitted, the first plot or composition
+        gives a name like “plotnine-save-<hash>.pdf”.
     path :
         Path to save plot to (if you just want to set path and
         not filename).
